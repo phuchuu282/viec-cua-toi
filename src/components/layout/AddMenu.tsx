@@ -1,0 +1,22 @@
+import { FolderPlus, Plus, Shapes } from 'lucide-react'
+import { useUi } from '../../store/ui'
+import { Button } from '../ui/Button'
+import { Menu } from '../ui/Menu'
+
+export function AddMenu() {
+  const openDialog = useUi((ui) => ui.openDialog)
+  return (
+    <Menu
+      items={[
+        { label: 'Dự án mới', icon: FolderPlus, onSelect: () => openDialog({ type: 'project' }) },
+        { label: 'Lĩnh vực mới', icon: Shapes, onSelect: () => openDialog({ type: 'area' }) },
+      ]}
+      trigger={(props) => (
+        <Button variant="primary" {...props}>
+          <Plus size={16} />
+          Thêm
+        </Button>
+      )}
+    />
+  )
+}

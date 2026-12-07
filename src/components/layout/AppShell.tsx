@@ -1,0 +1,70 @@
+import { Menu as MenuIcon } from 'lucide-react'
+import { useCallback, useEffect, useRef } from 'react'
+import { Outlet } from 'react-router'
+import { useUi } from '../../store/ui'
+import { Dialogs } from '../Dialogs'
+import { SyncButton } from '../sync/SyncButton'
+import { IconButton } from '../ui/Button'
+import { AddMenu } from './AddMenu'
+import { Sidebar } from './Sidebar'
+
+/** The sidebar on phones: slides in over the page. */
+function Drawer({ onClose }: { onClose(): void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    // Widening the window brings the fixed sidebar back, so this one has to go.
+    const wide = window.matchMedia('(min-width: 48rem)')
+    wide.addEventListener('change', onClose)
+    return () => {
+      wide.removeEventListener('change', onClose)
+      dialog.close()
+    }
+  }, [onClose])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Danh mục"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => event.target === ref.current && onClose()}
+      className="drawer h-dvh max-h-none w-[min(20rem,85vw)] max-w-none bg-surface text-ink backdrop:bg-backdrop"
+    >
+      <Sidebar />
+    </dialog>
+  )
+}
+
+export function AppShell() {
+  const drawerOpen = useUi((ui) => ui.drawerOpen)
+  const setDrawerOpen = useUi((ui) => ui.setDrawerOpen)
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [setDrawerOpen])
+
+  return (
+    <div className="flex h-dvh">
+      <aside className="hidden w-72 shrink-0 border-r border-line bg-surface md:block">
+        <Sidebar />
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between border-b border-line bg-surface p-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+          <IconButton label="Mở danh mục" onClick={() => setDrawerOpen(true)}>
+            <MenuIcon size={20} />
+          </IconButton>
+          <div className="flex items-center gap-1">
+            <SyncButton iconOnly />
+            <AddMenu />
+          </div>
+        </header>
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-10 md:py-9">
+          <Outlet />
+        </main>
+      </div>
+      {drawerOpen && <Drawer onClose={closeDrawer} />}
+      <Dialogs />
+    </div>
+  )
+}
