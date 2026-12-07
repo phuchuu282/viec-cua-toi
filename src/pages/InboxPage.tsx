@@ -42,7 +42,7 @@ export function InboxPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <title>Inbox · Việc của tôi</title>
-      <h1 className="text-2xl font-semibold">Inbox</h1>
+      <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Inbox</h1>
       <p className="mt-1 mb-6 text-sm text-muted">
         Ghi nhanh việc chưa thuộc dự án nào, rồi chuyển vào dự án sau.
       </p>

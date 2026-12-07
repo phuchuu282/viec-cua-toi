@@ -46,7 +46,7 @@ export function TaskList({ tasks, omit, showPlace, action }: TaskListProps) {
                 checked={finished}
                 onChange={() => void updateTask(task.id, { status: finished ? 'todo' : 'done' })}
                 aria-label={`Xong: ${task.title}`}
-                className="size-4.5 accent-focus"
+                className="tick"
               />
             </label>
             <button

@@ -7,6 +7,8 @@ export type DialogState =
   | { type: 'delete-area'; areaId: string }
   | { type: 'delete-project'; projectId: string }
   | { type: 'task' }
+  | { type: 'search' }
+  | { type: 'settings' }
   | { type: 'sync' }
 
 interface Ui {

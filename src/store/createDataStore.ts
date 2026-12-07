@@ -3,6 +3,8 @@ import { newId } from '../lib/id'
 import { columnOf, ordersAfterInsert } from '../lib/tasks'
 import { type Storage, StorageError } from '../storage/Storage'
 import type { AppData, Area, Project, Task, TaskStatus } from '../types'
+import { type BackupDifference, changesFor, differenceOf, type RestoreMode } from './backup'
+import { deleted, edited, visibleData } from './records'
 
 export type AreaInput = Pick<Area, 'name' | 'color' | 'icon'>
 export type ProjectInput = Pick<
@@ -42,47 +44,10 @@ export interface DataState extends AppData {
   /** Put a task at a position in a column of its project; `index` does not count the task itself. */
   moveTask(id: string, status: TaskStatus, index: number): Promise<boolean>
   deleteTask(id: string): Promise<boolean>
-}
 
-const alive = (record: { deletedAt: string | null }) => record.deletedAt === null
-
-/**
- * The live records, with loose ends from other devices tied up: while this device
- * added something to an area or project, another one may have deleted it. Nothing may
- * become invisible, so such an area stays, and such tasks show up in the Inbox.
- */
-function visibleData(data: AppData): AppData {
-  const projects = data.projects.filter(alive)
-  const usedAreas = new Set(projects.map((project) => project.areaId))
-  const projectIds = new Set(projects.map((project) => project.id))
-  return {
-    areas: data.areas
-      .filter((area) => alive(area) || usedAreas.has(area.id))
-      .map((area) => ({ ...area, deletedAt: null })),
-    projects,
-    tasks: data.tasks
-      .filter(alive)
-      .map((task) =>
-        task.projectId && !projectIds.has(task.projectId) ? { ...task, projectId: null } : task,
-      ),
-  }
-}
-
-/**
- * The time for an edit of `record`. Always later than the edit it replaces, even when
- * that one came from a device whose clock runs ahead; otherwise the older one would win.
- */
-function editTime(record: { updatedAt: string }): string {
-  return new Date(Math.max(Date.now(), Date.parse(record.updatedAt) + 1)).toISOString()
-}
-
-function edited<T extends { updatedAt: string }>(record: T, changes: Partial<NoInfer<T>>): T {
-  return { ...record, ...changes, updatedAt: editTime(record) }
-}
-
-function deleted<T extends { updatedAt: string; deletedAt: string | null }>(record: T): T {
-  const now = editTime(record)
-  return { ...record, updatedAt: now, deletedAt: now }
+  /** What restoring would do, or null when the data cannot be read. */
+  compareBackup(backup: AppData): Promise<Record<RestoreMode, BackupDifference> | null>
+  restoreBackup(backup: AppData, mode: RestoreMode): Promise<boolean>
 }
 
 /** completedAt follows the status: set on reaching "done", cleared on leaving it. */
@@ -239,6 +204,28 @@ export function createDataStore(storage: Storage) {
       async deleteTask(id) {
         const task = get().tasks.find((t) => t.id === id)
         return task ? commit({ tasks: [deleted(task)] }) : false
+      },
+
+      async compareBackup(backup) {
+        try {
+          const current = await storage.load()
+          return {
+            add: differenceOf(changesFor(current, backup, 'add'), current),
+            replace: differenceOf(changesFor(current, backup, 'replace'), current),
+          }
+        } catch (error) {
+          set({ error: messageOf(error) })
+          return null
+        }
+      },
+
+      async restoreBackup(backup, mode) {
+        try {
+          return await commit(changesFor(await storage.load(), backup, mode))
+        } catch (error) {
+          set({ error: `Chưa nhập được. ${messageOf(error)}` })
+          return false
+        }
       },
     }
   })

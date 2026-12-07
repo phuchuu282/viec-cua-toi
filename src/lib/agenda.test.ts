@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Project, Task } from '../types'
-import { agendaOf, inboxOf } from './agenda'
+import { agendaOf, firstOf, inboxOf, summaryOf } from './agenda'
 
 const today = '2026-12-07'
 const task = (id: string, more: Partial<Task> = {}) =>
@@ -82,4 +82,28 @@ it('shows the newest Inbox task first and keeps finished ones apart', () => {
   ])
   expect(open.map((t) => t.id)).toEqual(['new', 'old'])
   expect(finished.map((t) => t.id)).toEqual(['done'])
+})
+
+describe('overview', () => {
+  const overview = (...tasks: Task[]) => {
+    const result = agendaOf(tasks, [], today)
+    return [summaryOf(result), firstOf(result)?.id]
+  }
+
+  it('counts what is waiting and names where to begin', () => {
+    expect(overview()).toEqual(['Không có việc nào cần xử lý ngay.', undefined])
+    expect(overview(task('a', { priority: 'high' }))).toEqual(['Bạn có 1 việc ưu tiên cao.', 'a'])
+    expect(
+      overview(
+        task('late', { dueDate: '2026-12-01' }),
+        task('now', { dueDate: today, priority: 'high' }),
+        task('high', { priority: 'high' }),
+      ),
+    ).toEqual(['Bạn có 1 việc quá hạn, 1 việc đến hạn hôm nay và 1 việc ưu tiên cao.', 'now'])
+  })
+
+  it('mentions what is finished already', () => {
+    const finished = task('a', { status: 'done', completedAt: new Date(2026, 11, 7, 9).toISOString() })
+    expect(overview(finished)[0]).toBe('Không có việc nào cần xử lý ngay. Hôm nay đã xong 1 việc.')
+  })
 })

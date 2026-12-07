@@ -21,6 +21,13 @@ const WEEKDAY = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', timeZone: 'U
 /** For example "Thứ Hai". */
 export const weekdayOf = (date: DateString) => WEEKDAY.format(Date.parse(date))
 
+export function greetingAt(hour: number): string {
+  if (hour >= 4 && hour < 11) return 'Chào buổi sáng'
+  if (hour >= 11 && hour < 13) return 'Chào buổi trưa'
+  if (hour >= 13 && hour < 18) return 'Chào buổi chiều'
+  return 'Chào buổi tối'
+}
+
 export function describeDueDate(
   due: DateString,
   today: DateString,

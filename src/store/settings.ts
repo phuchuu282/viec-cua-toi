@@ -5,8 +5,11 @@ export type Theme = 'system' | 'light' | 'dark'
 
 /** Preferences of this device. They are not part of the synced data. */
 interface Settings {
+  /** Used in the greeting. */
+  name: string
   theme: Theme
   collapsedAreas: string[]
+  setName(name: string): void
   setTheme(theme: Theme): void
   toggleArea(id: string): void
 }
@@ -15,8 +18,10 @@ interface Settings {
 export const useSettings = create<Settings>()(
   persist(
     (set) => ({
+      name: '',
       theme: 'system',
       collapsedAreas: [],
+      setName: (name) => set({ name }),
       setTheme: (theme) => set({ theme }),
       toggleArea: (id) =>
         set(({ collapsedAreas }) => ({

@@ -37,7 +37,7 @@ export function ProjectPage() {
         </p>
       )}
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <h1 className="min-w-0 text-2xl font-semibold break-words">{project.name}</h1>
+        <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words md:text-3xl">{project.name}</h1>
         <div className="flex gap-2">
           <Button onClick={() => openDialog({ type: 'project', projectId: project.id })}>
             <Pencil size={15} />

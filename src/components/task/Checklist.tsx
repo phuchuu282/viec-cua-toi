@@ -23,7 +23,7 @@ function Item({ item, onChange, onRemove }: ItemProps) {
           checked={item.done}
           onChange={(event) => onChange({ done: event.target.checked })}
           aria-label={item.text}
-          className="size-4.5 accent-focus md:size-4"
+          className="tick"
         />
       </label>
       <input

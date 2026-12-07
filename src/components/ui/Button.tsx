@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
 const VARIANTS = {
-  primary: 'bg-ink text-surface hover:opacity-85',
+  primary: 'bg-accent text-white hover:bg-accent-hover',
   secondary: 'border border-line bg-surface hover:bg-hover',
   ghost: 'hover:bg-hover',
   danger: 'bg-danger text-surface hover:opacity-85',

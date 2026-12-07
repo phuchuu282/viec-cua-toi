@@ -4,6 +4,8 @@ import { AreaForm } from './area/AreaForm'
 import { DeleteArea } from './area/DeleteArea'
 import { DeleteProject } from './project/DeleteProject'
 import { ProjectForm } from './project/ProjectForm'
+import { SearchDialog } from './search/SearchDialog'
+import { SettingsDialog } from './settings/SettingsDialog'
 import { SyncDialog } from './sync/SyncDialog'
 import { TaskForm } from './task/TaskForm'
 
@@ -36,6 +38,10 @@ export function Dialogs() {
     }
     case 'task':
       return <TaskForm onClose={onClose} />
+    case 'search':
+      return <SearchDialog onClose={onClose} />
+    case 'settings':
+      return <SettingsDialog onClose={onClose} />
     case 'sync':
       return <SyncDialog onClose={onClose} />
   }

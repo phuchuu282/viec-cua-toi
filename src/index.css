@@ -2,19 +2,25 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* The frame stays neutral; colour belongs to the areas. */
+/* Violet marks what is active or can be pressed; the other colours belong to the areas. */
 :root {
   color-scheme: light;
-  --canvas: #f5f7f6;
+  --canvas: #fafafd;
+  --side: #f3f4f8;
   --surface: #ffffff;
-  --hover: #e9edec;
-  --line: #dde3e1;
-  --line-strong: #87938f;
-  --ink: #16201f;
-  --muted: #576462;
-  --focus: #0f857b;
+  --hover: #e9eaf2;
+  --line: #dedfe8;
+  --line-strong: #868a9d;
+  --ink: #20212a;
+  --muted: #5d6172;
+  --accent: #6259c9;
+  --accent-hover: #544bb8;
+  --accent-ink: #574cc1;
+  --tint: #eae7ff;
+  --focus: #6259c9;
   --danger: #b42318;
-  --backdrop: rgb(22 32 31 / 0.4);
+  --warning: #a86f00;
+  --backdrop: rgb(32 33 42 / 0.4);
 
   --area-red: #d92d20;
   --area-orange: #d1500f;
@@ -29,15 +35,21 @@
 
 .dark {
   color-scheme: dark;
-  --canvas: #0f1413;
-  --surface: #181f1e;
-  --hover: #232c2a;
-  --line: #2b3533;
-  --line-strong: #6b7875;
-  --ink: #e8eeec;
-  --muted: #9aa8a5;
-  --focus: #45c4b7;
+  --canvas: #111216;
+  --side: #17181d;
+  --surface: #1c1d23;
+  --hover: #282931;
+  --line: #303139;
+  --line-strong: #6f7282;
+  --ink: #f3f3f5;
+  --muted: #a0a2ae;
+  --accent: #6961ce;
+  --accent-hover: #5d55c2;
+  --accent-ink: #b0a7ff;
+  --tint: #292640;
+  --focus: #9d93ff;
   --danger: #f97066;
+  --warning: #eab54a;
   --backdrop: rgb(0 0 0 / 0.6);
 
   --area-red: #f97066;
@@ -54,14 +66,20 @@
 @theme inline {
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
   --color-canvas: var(--canvas);
+  --color-side: var(--side);
   --color-surface: var(--surface);
   --color-hover: var(--hover);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-tint: var(--tint);
   --color-focus: var(--focus);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
   --color-backdrop: var(--backdrop);
 }
 
@@ -81,6 +99,38 @@
   label:has(input[type='radio']:focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* A round checkbox. */
+  .tick {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    appearance: none;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 50%;
+  }
+  .tick:hover {
+    border-color: var(--accent);
+  }
+  .tick:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .tick:checked::after {
+    width: 0.625rem;
+    height: 0.625rem;
+    background: #fff;
+    clip-path: polygon(14% 44%, 0 58%, 40% 96%, 100% 20%, 85% 6%, 38% 66%);
+    content: '';
+  }
+  @media (forced-colors: active) {
+    .tick {
+      appearance: auto;
+    }
   }
 }
 

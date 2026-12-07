@@ -1,4 +1,4 @@
-import { Menu as MenuIcon } from 'lucide-react'
+import { Menu as MenuIcon, Search } from 'lucide-react'
 import { useCallback, useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { useUi } from '../../store/ui'
@@ -10,6 +10,7 @@ import { useShowModal } from '../ui/useShowModal'
 import { AddMenu } from './AddMenu'
 import { ErrorBanner } from './ErrorBanner'
 import { Sidebar } from './Sidebar'
+import { useShortcuts } from './useShortcuts'
 
 /** The sidebar on phones: slides in over the page. */
 function Drawer({ onClose }: { onClose(): void }) {
@@ -30,7 +31,7 @@ function Drawer({ onClose }: { onClose(): void }) {
         onClose()
       }}
       onClick={(event) => event.target === ref.current && onClose()}
-      className="drawer h-dvh max-h-none w-[min(20rem,85vw)] max-w-none bg-surface text-ink backdrop:bg-backdrop"
+      className="drawer h-dvh max-h-none w-[min(20rem,85vw)] max-w-none bg-side text-ink backdrop:bg-backdrop"
     >
       <Sidebar />
     </dialog>
@@ -40,19 +41,24 @@ function Drawer({ onClose }: { onClose(): void }) {
 export function AppShell() {
   const drawerOpen = useUi((ui) => ui.drawerOpen)
   const setDrawerOpen = useUi((ui) => ui.setDrawerOpen)
+  const openDialog = useUi((ui) => ui.openDialog)
   const closeDrawer = useCallback(() => setDrawerOpen(false), [setDrawerOpen])
+  useShortcuts()
 
   return (
     <div className="flex h-dvh">
-      <aside className="hidden w-72 shrink-0 border-r border-line bg-surface md:block">
+      <aside className="hidden w-72 shrink-0 border-r border-line bg-side md:block">
         <Sidebar />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-line bg-surface p-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+        <header className="flex items-center justify-between border-b border-line bg-side p-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
           <IconButton label="Mở danh mục" onClick={() => setDrawerOpen(true)}>
             <MenuIcon size={20} />
           </IconButton>
           <div className="flex items-center gap-1">
+            <IconButton label="Tìm kiếm" onClick={() => openDialog({ type: 'search' })}>
+              <Search size={20} />
+            </IconButton>
             <SyncButton iconOnly />
             <AddMenu />
           </div>

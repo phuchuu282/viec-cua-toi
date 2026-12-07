@@ -1,9 +1,8 @@
 import { Plus } from 'lucide-react'
-import { Link } from 'react-router'
 import { AreaIcon } from '../components/area/AreaIcon'
+import { ProjectCard } from '../components/project/ProjectCard'
 import { Button } from '../components/ui/Button'
-import { DueDate } from '../components/ui/DueDate'
-import { PROJECT_STATUS, projectsOf } from '../lib/projects'
+import { projectsOf } from '../lib/projects'
 import { useData } from '../store/data'
 import { useUi } from '../store/ui'
 import type { Area } from '../types'
@@ -13,28 +12,15 @@ function AreaProjects({ area }: { area: Area }) {
   const openDialog = useUi((ui) => ui.openDialog)
   return (
     <section>
-      <h2 className="mb-2 flex items-center gap-2 font-semibold">
+      <h2 className="mb-2.5 flex items-center gap-2 font-semibold">
         <AreaIcon area={area} size={20} />
         <span className="min-w-0 break-words">{area.name}</span>
       </h2>
       {projects.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {projects.map((project) => (
             <li key={project.id}>
-              <Link
-                to={`/du-an/${project.id}`}
-                className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-0.5 px-4 py-2.5 text-sm -outline-offset-2 hover:bg-hover"
-              >
-                <span
-                  className={`min-w-40 flex-1 break-words ${project.status === 'active' ? 'font-medium' : 'text-muted'}`}
-                >
-                  {project.name}
-                </span>
-                <span className="flex gap-4 text-muted">
-                  <DueDate date={project.dueDate} finished={project.status === 'done'} />
-                  {project.status !== 'active' && <span>{PROJECT_STATUS[project.status]}</span>}
-                </span>
-              </Link>
+              <ProjectCard project={project} color={area.color} />
             </li>
           ))}
         </ul>
@@ -56,9 +42,9 @@ export function ProjectsPage() {
   const openDialog = useUi((ui) => ui.openDialog)
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <title>Tất cả dự án · Việc của tôi</title>
-      <h1 className="mb-6 text-2xl font-semibold">Tất cả dự án</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight md:text-3xl">Tất cả dự án</h1>
       {areas.length === 0 ? (
         <div className="max-w-md">
           <p className="mb-4 text-muted">
