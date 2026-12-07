@@ -16,9 +16,14 @@ export function formatDate(date: DateString): string {
   return `${day}/${month}/${year}`
 }
 
+const WEEKDAY = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', timeZone: 'UTC' })
+
+/** For example "Thứ Hai". */
+export const weekdayOf = (date: DateString) => WEEKDAY.format(Date.parse(date))
+
 export function describeDueDate(
   due: DateString,
-  today: DateString = toDateString(new Date()),
+  today: DateString,
 ): { text: string; overdue: boolean } {
   const days = daysBetween(today, due)
   if (days < 0) return { text: `Quá hạn ${-days} ngày`, overdue: true }

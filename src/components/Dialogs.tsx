@@ -5,6 +5,7 @@ import { DeleteArea } from './area/DeleteArea'
 import { DeleteProject } from './project/DeleteProject'
 import { ProjectForm } from './project/ProjectForm'
 import { SyncDialog } from './sync/SyncDialog'
+import { TaskForm } from './task/TaskForm'
 
 /** Shows the dialog that is currently open, if any. */
 export function Dialogs() {
@@ -33,6 +34,8 @@ export function Dialogs() {
       const project = projects.find((p) => p.id === dialog.projectId)
       return project ? <DeleteProject project={project} onClose={onClose} /> : null
     }
+    case 'task':
+      return <TaskForm onClose={onClose} />
     case 'sync':
       return <SyncDialog onClose={onClose} />
   }

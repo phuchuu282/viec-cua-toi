@@ -15,7 +15,7 @@ export function DeleteProject({ project, onClose }: { project: Project; onClose(
   async function remove(tasks: 'move-to-inbox' | 'delete') {
     if (!(await deleteProject(project.id, tasks))) return
     onClose()
-    if (pathname === `/du-an/${project.id}`) navigate('/', { replace: true })
+    if (pathname === `/du-an/${project.id}`) navigate('/du-an', { replace: true })
   }
 
   if (taskCount > 0) {

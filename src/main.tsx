@@ -8,9 +8,11 @@ import { App } from './App'
 import { startServiceWorker } from './serviceWorker'
 import { startData } from './store/data'
 import { startTheme } from './store/settings'
+import { startToday } from './store/today'
 
 startTheme()
 startData()
+startToday()
 void startServiceWorker()
 
 createRoot(document.getElementById('root')!).render(

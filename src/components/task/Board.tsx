@@ -74,7 +74,7 @@ function Column({ projectId, status, tasks, onOpen }: ColumnProps) {
           ))}
         </ul>
       </SortableContext>
-      <AddTask projectId={projectId} status={status} columnName={name} />
+      <AddTask defaults={{ projectId, status }} place={`cột ${name}`} />
     </section>
   )
 }

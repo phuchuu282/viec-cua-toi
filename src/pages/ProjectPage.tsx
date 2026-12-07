@@ -20,7 +20,7 @@ export function ProjectPage() {
       <div className="mx-auto max-w-3xl">
         <h1 className="mb-2 text-2xl font-semibold">Không tìm thấy dự án</h1>
         <p className="mb-4 text-muted">Dự án này không có trên thiết bị, hoặc đã bị xóa.</p>
-        <Link to="/" className="font-medium underline underline-offset-4">
+        <Link to="/du-an" className="font-medium underline underline-offset-4">
           Xem tất cả dự án
         </Link>
       </div>

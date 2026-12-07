@@ -6,6 +6,7 @@ export type DialogState =
   | { type: 'project'; projectId?: string; areaId?: string }
   | { type: 'delete-area'; areaId: string }
   | { type: 'delete-project'; projectId: string }
+  | { type: 'task' }
   | { type: 'sync' }
 
 interface Ui {

@@ -1,8 +1,10 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { AppShell } from './components/layout/AppShell'
 import { Button } from './components/ui/Button'
+import { InboxPage } from './pages/InboxPage'
 import { ProjectPage } from './pages/ProjectPage'
 import { ProjectsPage } from './pages/ProjectsPage'
+import { TodayPage } from './pages/TodayPage'
 import { useData } from './store/data'
 
 export function App() {
@@ -28,7 +30,9 @@ export function App() {
     <HashRouter>
       <Routes>
         <Route element={<AppShell />}>
-          <Route index element={<ProjectsPage />} />
+          <Route index element={<TodayPage />} />
+          <Route path="inbox" element={<InboxPage />} />
+          <Route path="du-an" element={<ProjectsPage />} />
           <Route path="du-an/:projectId" element={<ProjectPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

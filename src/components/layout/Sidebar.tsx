@@ -1,11 +1,14 @@
 import {
-  ChevronRight, Circle, CircleCheck, CirclePause, Ellipsis, LayoutGrid, Pencil, Plus, Trash2,
+  CalendarCheck, ChevronRight, Circle, CircleCheck, CirclePause, Ellipsis, Inbox, LayoutGrid,
+  type LucideIcon, Pencil, Plus, Trash2,
 } from 'lucide-react'
 import { NavLink } from 'react-router'
+import { agendaOf, inboxOf } from '../../lib/agenda'
 import { areaColor } from '../../lib/areaLook'
 import { projectsOf } from '../../lib/projects'
 import { useData } from '../../store/data'
 import { useSettings } from '../../store/settings'
+import { useToday } from '../../store/today'
 import { useUi } from '../../store/ui'
 import type { Area, Project } from '../../types'
 import { AreaIcon } from '../area/AreaIcon'
@@ -19,6 +22,30 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm hover:bg-hover md:min-h-8 ${
     isActive ? 'bg-hover font-medium' : ''
   }`
+
+interface PageLinkProps {
+  to: string
+  label: string
+  Icon: LucideIcon
+  /** How many tasks are waiting there. */
+  count?: number
+}
+
+function PageLink({ to, label, Icon, count = 0 }: PageLinkProps) {
+  const setDrawerOpen = useUi((ui) => ui.setDrawerOpen)
+  return (
+    <NavLink to={to} end onClick={() => setDrawerOpen(false)} className={linkClass}>
+      <Icon size={18} aria-hidden className="text-muted" />
+      <span className="flex-1">{label}</span>
+      {count > 0 && (
+        <span className="font-normal text-muted tabular-nums">
+          {count}
+          <span className="sr-only"> việc</span>
+        </span>
+      )}
+    </NavLink>
+  )
+}
 
 const STATUS_ICON = { active: Circle, paused: CirclePause, done: CircleCheck }
 
@@ -114,7 +141,9 @@ function AreaSection({ area }: { area: Area }) {
 
 export function Sidebar() {
   const areas = useData((state) => state.areas).toSorted((a, b) => a.order - b.order)
-  const setDrawerOpen = useUi((ui) => ui.setDrawerOpen)
+  const tasks = useData((state) => state.tasks)
+  const projects = useData((state) => state.projects)
+  const { overdue, dueToday, important } = agendaOf(tasks, projects, useToday())
 
   return (
     <div className="flex h-full flex-col">
@@ -123,10 +152,14 @@ export function Sidebar() {
         <AddMenu />
       </div>
       <nav aria-label="Điều hướng chính" className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-        <NavLink to="/" end onClick={() => setDrawerOpen(false)} className={linkClass}>
-          <LayoutGrid size={18} aria-hidden className="text-muted" />
-          Tất cả dự án
-        </NavLink>
+        <PageLink
+          to="/"
+          label="Hôm nay"
+          Icon={CalendarCheck}
+          count={overdue.length + dueToday.length + important.length}
+        />
+        <PageLink to="/inbox" label="Inbox" Icon={Inbox} count={inboxOf(tasks).open.length} />
+        <PageLink to="/du-an" label="Tất cả dự án" Icon={LayoutGrid} />
         <h2 className="mt-5 mb-1 px-2 text-sm text-muted">Lĩnh vực</h2>
         {areas.length === 0 ? (
           <p className="px-2 text-sm text-muted">Chưa có lĩnh vực nào.</p>
