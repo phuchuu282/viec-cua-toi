@@ -1,7 +1,8 @@
 import { X } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useId } from 'react'
 import { useData } from '../../store/data'
 import { IconButton } from './Button'
+import { useShowModal } from './useShowModal'
 
 interface ModalProps {
   title: string
@@ -11,16 +12,9 @@ interface ModalProps {
 
 /** A centred window; on phones it sits at the bottom, within thumb reach. */
 export function Modal({ title, onClose, children }: ModalProps) {
-  const ref = useRef<HTMLDialogElement>(null)
+  const ref = useShowModal()
   const titleId = useId()
   const error = useData((state) => state.error)
-
-  useEffect(() => {
-    const dialog = ref.current!
-    dialog.showModal()
-    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
-    return () => dialog.close()
-  }, [])
 
   return (
     <dialog

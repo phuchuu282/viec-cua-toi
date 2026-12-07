@@ -1,26 +1,24 @@
 import { Menu as MenuIcon } from 'lucide-react'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { useUi } from '../../store/ui'
 import { Dialogs } from '../Dialogs'
 import { SyncButton } from '../sync/SyncButton'
+import { TaskPanel } from '../task/TaskPanel'
 import { IconButton } from '../ui/Button'
+import { useShowModal } from '../ui/useShowModal'
 import { AddMenu } from './AddMenu'
+import { ErrorBanner } from './ErrorBanner'
 import { Sidebar } from './Sidebar'
 
 /** The sidebar on phones: slides in over the page. */
 function Drawer({ onClose }: { onClose(): void }) {
-  const ref = useRef<HTMLDialogElement>(null)
+  const ref = useShowModal()
   useEffect(() => {
-    const dialog = ref.current!
-    dialog.showModal()
     // Widening the window brings the fixed sidebar back, so this one has to go.
     const wide = window.matchMedia('(min-width: 48rem)')
     wide.addEventListener('change', onClose)
-    return () => {
-      wide.removeEventListener('change', onClose)
-      dialog.close()
-    }
+    return () => wide.removeEventListener('change', onClose)
   }, [onClose])
 
   return (
@@ -59,12 +57,14 @@ export function AppShell() {
             <AddMenu />
           </div>
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-10 md:py-9">
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-9">
           <Outlet />
         </main>
       </div>
       {drawerOpen && <Drawer onClose={closeDrawer} />}
+      <TaskPanel />
       <Dialogs />
+      <ErrorBanner />
     </div>
   )
 }

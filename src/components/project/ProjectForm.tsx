@@ -4,10 +4,11 @@ import { PROJECT_STATUS } from '../../lib/projects'
 import { useData } from '../../store/data'
 import type { ProjectInput } from '../../store/createDataStore'
 import { useUi } from '../../store/ui'
-import type { Project, ProjectStatus } from '../../types'
+import type { Project } from '../../types'
 import { Button } from '../ui/Button'
-import { Field, FieldGroup, inputClass } from '../ui/Field'
+import { Field, inputClass } from '../ui/Field'
 import { Modal, ModalActions } from '../ui/Modal'
+import { Segmented } from '../ui/Segmented'
 
 interface ProjectFormProps {
   project?: Project
@@ -100,25 +101,12 @@ export function ProjectForm({ project, areaId, onClose }: ProjectFormProps) {
           </Field>
         </div>
 
-        <FieldGroup label="Trạng thái">
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-hover p-1">
-            {(Object.keys(PROJECT_STATUS) as ProjectStatus[]).map((status) => (
-              <label
-                key={status}
-                className="grid min-h-10 place-items-center rounded-md text-sm text-muted has-checked:bg-surface has-checked:font-medium has-checked:text-ink md:min-h-8"
-              >
-                <input
-                  type="radio"
-                  name="status"
-                  checked={input.status === status}
-                  onChange={() => setInput({ ...input, status })}
-                  className="sr-only"
-                />
-                {PROJECT_STATUS[status]}
-              </label>
-            ))}
-          </div>
-        </FieldGroup>
+        <Segmented
+          label="Trạng thái"
+          options={PROJECT_STATUS}
+          value={input.status}
+          onChange={(status) => setInput({ ...input, status })}
+        />
 
         <Field label="Mô tả">
           <textarea

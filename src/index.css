@@ -88,6 +88,15 @@
   .drawer[open] {
     animation: drawer-in 180ms ease-out;
   }
+  .side-panel[open] {
+    animation: side-panel-in 180ms ease-out;
+  }
+  @keyframes side-panel-in {
+    from {
+      transform: translateX(4rem);
+      opacity: 0;
+    }
+  }
   @keyframes drawer-in {
     from {
       transform: translateX(-100%);

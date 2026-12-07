@@ -1,8 +1,10 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { AreaIcon } from '../components/area/AreaIcon'
-import { DueDate } from '../components/project/DueDate'
+import { Progress } from '../components/project/Progress'
+import { Board } from '../components/task/Board'
 import { Button } from '../components/ui/Button'
+import { DueDate } from '../components/ui/DueDate'
 import { PROJECT_STATUS } from '../lib/projects'
 import { useData } from '../store/data'
 import { useUi } from '../store/ui'
@@ -26,7 +28,7 @@ export function ProjectPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-7xl">
       <title>{`${project.name} · Việc của tôi`}</title>
       {area && (
         <p className="mb-1 flex items-center gap-2 text-sm text-muted">
@@ -49,16 +51,17 @@ export function ProjectPage() {
       </div>
       <p className="mt-2 flex gap-4 text-sm text-muted">
         <span>{PROJECT_STATUS[project.status]}</span>
-        <DueDate project={project} />
+        <DueDate date={project.dueDate} finished={project.status === 'done'} />
       </p>
       {project.description && (
-        <p className="mt-5 max-w-prose leading-relaxed break-words whitespace-pre-wrap">
+        <p className="mt-4 max-w-prose text-sm leading-relaxed break-words whitespace-pre-wrap">
           {project.description}
         </p>
       )}
-      <p className="mt-8 border-t border-line pt-5 text-sm text-muted">
-        Bảng Kanban của dự án sẽ nằm ở đây (Giai đoạn 3).
-      </p>
+      <div className="mt-5 space-y-5">
+        <Progress projectId={project.id} color={area?.color ?? 'gray'} />
+        <Board key={project.id} projectId={project.id} />
+      </div>
     </div>
   )
 }

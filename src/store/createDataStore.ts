@@ -1,12 +1,21 @@
 import { createStore } from 'zustand/vanilla'
 import { newId } from '../lib/id'
+import { columnOf, ordersAfterInsert } from '../lib/tasks'
 import { type Storage, StorageError } from '../storage/Storage'
-import type { AppData, Area, Project } from '../types'
+import type { AppData, Area, Project, Task, TaskStatus } from '../types'
 
 export type AreaInput = Pick<Area, 'name' | 'color' | 'icon'>
 export type ProjectInput = Pick<
   Project,
   'areaId' | 'name' | 'description' | 'status' | 'dueDate'
+>
+
+export type TaskChanges = Partial<
+  Pick<
+    Task,
+    | 'projectId' | 'title' | 'description' | 'status' | 'priority' | 'dueDate' | 'labels'
+    | 'checklist'
+  >
 >
 
 export interface DataState extends AppData {
@@ -26,6 +35,13 @@ export interface DataState extends AppData {
   addProject(input: ProjectInput): Promise<Project | null>
   updateProject(id: string, input: ProjectInput): Promise<boolean>
   deleteProject(id: string, tasks: 'move-to-inbox' | 'delete'): Promise<boolean>
+
+  /** Goes to the bottom of its column. */
+  addTask(input: TaskChanges & { title: string }): Promise<Task | null>
+  updateTask(id: string, changes: TaskChanges): Promise<boolean>
+  /** Put a task at a position in a column of its project; `index` does not count the task itself. */
+  moveTask(id: string, status: TaskStatus, index: number): Promise<boolean>
+  deleteTask(id: string): Promise<boolean>
 }
 
 const alive = (record: { deletedAt: string | null }) => record.deletedAt === null
@@ -60,13 +76,19 @@ function editTime(record: { updatedAt: string }): string {
   return new Date(Math.max(Date.now(), Date.parse(record.updatedAt) + 1)).toISOString()
 }
 
-function edited<T extends { updatedAt: string }>(record: T, changes: Partial<T>): T {
+function edited<T extends { updatedAt: string }>(record: T, changes: Partial<NoInfer<T>>): T {
   return { ...record, ...changes, updatedAt: editTime(record) }
 }
 
 function deleted<T extends { updatedAt: string; deletedAt: string | null }>(record: T): T {
   const now = editTime(record)
   return { ...record, updatedAt: now, deletedAt: now }
+}
+
+/** completedAt follows the status: set on reaching "done", cleared on leaving it. */
+function withStatus(task: Task, status: TaskStatus): Pick<Task, 'status' | 'completedAt'> {
+  if (status !== 'done') return { status, completedAt: null }
+  return { status, completedAt: task.completedAt ?? new Date().toISOString() }
 }
 
 const nextOrder = (records: { order: number }[]) =>
@@ -167,6 +189,56 @@ export function createDataStore(storage: Storage) {
             tasksAction === 'delete' ? deleted(task) : edited(task, { projectId: null }),
           )
         return commit({ projects: [deleted(project)], tasks })
+      },
+
+      async addTask(input) {
+        const { projectId = null, status = 'todo' } = input
+        const task: Task = {
+          ...newRecord(columnOf(get().tasks, projectId, status)),
+          projectId,
+          description: '',
+          priority: 'medium',
+          dueDate: null,
+          labels: [],
+          checklist: [],
+          ...input,
+          status,
+          completedAt: status === 'done' ? new Date().toISOString() : null,
+        }
+        return (await commit({ tasks: [task] })) ? task : null
+      },
+
+      async updateTask(id, changes) {
+        const task = get().tasks.find((t) => t.id === id)
+        if (!task) return false
+        const next = edited(task, changes)
+        if (next.status !== task.status || next.projectId !== task.projectId) {
+          // It lands in another column: finished tasks on top, others at the bottom.
+          const column = columnOf(get().tasks, next.projectId, next.status)
+          const index = next.status === 'done' ? 0 : column.length
+          next.order = ordersAfterInsert(column, id, index).get(id)!
+          Object.assign(next, withStatus(task, next.status))
+        }
+        return commit({ tasks: [next] })
+      },
+
+      async moveTask(id, status, index) {
+        const task = get().tasks.find((t) => t.id === id)
+        if (!task) return false
+        const column = columnOf(get().tasks, task.projectId, status).filter((t) => t.id !== id)
+        const orders = ordersAfterInsert(column, id, index)
+        return commit({
+          tasks: [task, ...column]
+            .filter((t) => orders.has(t.id))
+            .map((t) =>
+              edited(t, { order: orders.get(t.id), ...(t.id === id && withStatus(task, status)) }),
+            ),
+        })
+      },
+
+      async deleteTask(id) {
+        const task = get().tasks.find((t) => t.id === id)
+        return task ? commit({ tasks: [deleted(task)] }) : false
       },
     }
   })

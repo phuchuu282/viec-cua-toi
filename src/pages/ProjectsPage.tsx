@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { AreaIcon } from '../components/area/AreaIcon'
-import { DueDate } from '../components/project/DueDate'
 import { Button } from '../components/ui/Button'
+import { DueDate } from '../components/ui/DueDate'
 import { PROJECT_STATUS, projectsOf } from '../lib/projects'
 import { useData } from '../store/data'
 import { useUi } from '../store/ui'
@@ -31,7 +31,7 @@ function AreaProjects({ area }: { area: Area }) {
                   {project.name}
                 </span>
                 <span className="flex gap-4 text-muted">
-                  <DueDate project={project} />
+                  <DueDate date={project.dueDate} finished={project.status === 'done'} />
                   {project.status !== 'active' && <span>{PROJECT_STATUS[project.status]}</span>}
                 </span>
               </Link>
